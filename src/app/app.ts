@@ -13,4 +13,8 @@ export class AppComponent {
     console.log('AppComponent');
     return '';
   }
+
+  protected onMove(): void {
+    console.log('mousemove → App CD');
+  }
 }
