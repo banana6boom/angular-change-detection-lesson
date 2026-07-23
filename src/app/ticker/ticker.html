@@ -4,5 +4,6 @@
     <span class="badge badge--eager">Eager</span>
   </header>
   <p class="card__title">тик: {{ tick }}</p>
+  <button class="btn" type="button" (click)="setPaused(!paused)">{{ paused ? 'Старт' : 'Пауза' }}</button>
   {{ renderCount() }}
 </section>

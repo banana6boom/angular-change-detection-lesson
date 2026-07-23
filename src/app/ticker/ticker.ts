@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
 
 @Component({
   selector: 'app-ticker',
@@ -7,6 +14,8 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/
 })
 export class TickerComponent implements OnInit, OnDestroy {
   protected tick = 0;
+  protected paused = false;
+  private readonly cdr = inject(ChangeDetectorRef);
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
@@ -16,6 +25,12 @@ export class TickerComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (this.timer) clearInterval(this.timer);
+  }
+
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+    if (paused) this.cdr.detach(); // исключить view из проверок
+    else this.cdr.reattach(); // вернуть view в дерево проверок
   }
 
   protected renderCount(): string {
