@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 import { User } from '../shared/user.model';
+import { logRender } from '../shared/log';
 
 @Component({
   selector: 'app-user',
@@ -39,7 +40,7 @@ export class UserComponent {
   }
 
   protected renderCount(): string {
-    console.log('UserComponent');
+    logRender('UserComponent', '#f57c00');
     return '';
   }
 

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { logRender } from '../shared/log';
 
 @Component({
   selector: 'app-user-preview',
@@ -7,7 +8,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 })
 export class UserPreviewComponent {
   protected renderCount(): string {
-    console.log('UserPreviewComponent');
+    logRender('UserPreviewComponent', '#ad1457');
     return ''; // рендерит пусто: возвращать растущий счётчик нельзя — NG0100
   }
 }
