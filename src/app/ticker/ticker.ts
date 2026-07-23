@@ -7,6 +7,7 @@ import {
   OnDestroy,
   OnInit,
 } from '@angular/core';
+import { logRender } from '../shared/log';
 
 @Component({
   selector: 'app-ticker',
@@ -49,7 +50,7 @@ export class TickerComponent implements OnInit, OnDestroy {
   }
 
   protected renderCount(): string {
-    console.log('TickerComponent');
+    logRender('TickerComponent', '#c62828');
     return '';
   }
 }
