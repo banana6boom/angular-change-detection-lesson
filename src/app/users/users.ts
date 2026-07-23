@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { User } from '../shared/user.model';
 import { UserComponent } from './user';
 import { UserPreviewComponent } from './user-preview';
@@ -32,6 +32,14 @@ export class UsersComponent {
     // мутация вне синхронного контекста: в zoneless некому запустить CD → UI молчит
     setTimeout(() => {
       this.user.name = this.user.name + '!';
+    }, 0);
+  }
+
+  protected readonly counter = signal(0);
+  protected bumpInTimeout(): void {
+    // signal.set() уведомляет Angular напрямую → точечная перерисовка даже в zoneless
+    setTimeout(() => {
+      this.counter.set(this.counter() + 1);
     }, 0);
   }
 
