@@ -8,6 +8,8 @@ import {
   signal,
 } from '@angular/core';
 
+declare const Zone: { current: { name: string } };
+
 @Component({
   selector: 'app-fps-counter',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -47,5 +49,13 @@ export class FpsCounterComponent implements OnInit, OnDestroy {
   protected renderCount(): string {
     console.log('FpsCounterComponent');
     return '';
+  }
+
+  protected whereAmI(): void {
+    // из шаблона (внутри зоны) → 'angular'; можно сравнить с вызовом из runOutsideAngular
+    console.log('isInAngularZone:', NgZone.isInAngularZone(), '| Zone:', Zone.current.name);
+    this.zone.runOutsideAngular(() => {
+      console.log('outside → isInAngularZone:', NgZone.isInAngularZone(), '| Zone:', Zone.current.name);
+    });
   }
 }
