@@ -33,6 +33,10 @@ export class TickerComponent implements OnInit, OnDestroy {
     else this.cdr.reattach(); // вернуть view в дерево проверок
   }
 
+  refresh(): void {
+    this.cdr.detectChanges(); // проверить сейчас
+  }
+
   protected renderCount(): string {
     console.log('TickerComponent');
     return '';

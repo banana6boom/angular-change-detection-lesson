@@ -5,5 +5,6 @@
   </header>
   <p class="card__title">тик: {{ tick }}</p>
   <button class="btn" type="button" (click)="setPaused(!paused)">{{ paused ? 'Старт' : 'Пауза' }}</button>
+  <button class="btn" type="button" (click)="refresh()">Обновить сейчас</button>
   {{ renderCount() }}
 </section>
