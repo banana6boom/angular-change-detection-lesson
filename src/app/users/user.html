@@ -6,5 +6,10 @@
   <h3 class="card__title">{{ user().name }}</h3>
   <button class="btn" type="button" (click)="renderCount()">Клик в User</button>
   <button class="btn" type="button" (click)="bump()">Signal-тик ({{ hits() }})</button>
+  <p>signal: {{ profile().name }} / computed: {{ upperName() }}</p>
+  <div class="card__actions">
+    <button class="btn" type="button" (click)="mutateInUpdate()">Мутация в update</button>
+    <button class="btn" type="button" (click)="newRefInUpdate()">Новая ссылка в update</button>
+  </div>
   {{ renderCount() }}
 </section>
