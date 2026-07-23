@@ -5,7 +5,6 @@ import {
   NgZone,
   OnDestroy,
   OnInit,
-  signal,
 } from '@angular/core';
 
 @Component({
@@ -14,23 +13,23 @@ import {
   templateUrl: './fps-counter.html',
 })
 export class FpsCounterComponent implements OnInit, OnDestroy {
-  protected readonly fps = signal(0);
+  // обычное поле, не signal: запись в signal будит CD и вне зоны (гибридный планировщик)
+  protected fps = 0;
   private readonly zone = inject(NgZone);
   private frames = 0;
   private timer?: ReturnType<typeof setInterval>;
   private uiTimer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
-    // частые тики не должны запускать change detection
+    // частые тики вне зоны: zone.js молчит, CD не запускается, шаблон замер
     this.zone.runOutsideAngular(() => {
       this.timer = setInterval(() => {
         this.frames++;
-        this.drawFrame();
       }, 16);
 
       // раз в секунду возвращаемся в зону — Angular узнаёт об изменении
       this.uiTimer = setInterval(() => {
-        this.zone.run(() => this.fps.set(this.frames));
+        this.zone.run(() => (this.fps = this.frames));
       }, 1000);
     });
   }
@@ -38,10 +37,6 @@ export class FpsCounterComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.timer) clearInterval(this.timer);
     if (this.uiTimer) clearInterval(this.uiTimer);
-  }
-
-  private drawFrame(): void {
-    this.fps.set(this.frames);
   }
 
   protected renderCount(): string {
