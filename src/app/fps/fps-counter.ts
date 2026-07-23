@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  signal,
+} from '@angular/core';
 
 @Component({
   selector: 'app-fps-counter',
@@ -7,15 +15,18 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@
 })
 export class FpsCounterComponent implements OnInit, OnDestroy {
   protected readonly fps = signal(0);
+  private readonly zone = inject(NgZone);
   private frames = 0;
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
-    // тик каждые ~16 мс: внутри зоны — каждый setInterval запускает CD → лог-шторм
-    this.timer = setInterval(() => {
-      this.frames++;
-      this.drawFrame();
-    }, 16);
+    // частые тики не должны запускать change detection
+    this.zone.runOutsideAngular(() => {
+      this.timer = setInterval(() => {
+        this.frames++;
+        this.drawFrame();
+      }, 16);
+    });
   }
 
   ngOnDestroy(): void {
