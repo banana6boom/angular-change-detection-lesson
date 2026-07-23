@@ -28,6 +28,13 @@ export class UsersComponent {
     this.user = { id: this.user.id + 1, name: this.names[this.cursor] };
   }
 
+  protected mutateInTimeout(): void {
+    // мутация вне синхронного контекста: в zoneless некому запустить CD → UI молчит
+    setTimeout(() => {
+      this.user.name = this.user.name + '!';
+    }, 0);
+  }
+
   protected renderCount(): string {
     console.log('UsersComponent');
     return '';
