@@ -1,0 +1,195 @@
+/* Дизайн-система семейства демо (routing/guards/http-client) */
+
+:root {
+  --accent: #6366f1;
+  --bg-dark: #0f172a;
+  --surface: #1e293b;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --divider: #334155;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg-dark);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+code,
+pre {
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Layout */
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.app__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.app__head h1 {
+  font-size: 1.75rem;
+  margin: 0;
+}
+
+.app__tree {
+  margin-top: 24px;
+}
+
+/* Карточки-компоненты: вложенность читается рамкой + отступом */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  padding: 20px;
+  margin-block: 16px;
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.card__name {
+  font-weight: 700;
+  font-size: 1.1rem;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+.card__title {
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.card__hint {
+  color: var(--muted);
+  margin: 0;
+}
+
+.card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card__children {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-left: 24px;
+  border-left: 2px solid var(--divider);
+}
+
+.card--app {
+  border-color: var(--accent);
+}
+
+.card--books,
+.card--users {
+  margin-left: 8px;
+}
+
+.card--user,
+.card--preview {
+  margin-left: 8px;
+}
+
+/* Бейджи стратегии */
+
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.badge--eager {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.badge--onpush {
+  background: color-mix(in srgb, #22c55e 25%, transparent);
+  color: #22c55e;
+  border: 1px solid #22c55e;
+}
+
+/* Кнопки — крупные, кликают десятки раз подряд */
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--divider);
+  background: var(--bg-dark);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg-dark));
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 85%, white);
+}
+
+/* Список книг */
+
+.book-list {
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+
+.book-list li {
+  margin-bottom: 8px;
+}

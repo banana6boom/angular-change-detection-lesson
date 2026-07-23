@@ -1,0 +1,15 @@
+<main class="app">
+  <header class="app__head">
+    <h1>Change Detection Demo</h1>
+    <span class="badge badge--eager">Eager</span>
+  </header>
+  <button class="btn btn--primary" type="button" (click)="renderCount()">Клик в App</button>
+  <div class="app__tree card card--app">
+    <header class="card__head">
+      <span class="card__name">AppComponent</span>
+    </header>
+    <app-books />
+    <app-users />
+  </div>
+  {{ renderCount() }}
+</main>

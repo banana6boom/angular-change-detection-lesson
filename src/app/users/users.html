@@ -1,0 +1,16 @@
+<section class="card card--users">
+  <header class="card__head">
+    <span class="card__name">UsersComponent</span>
+    <span class="badge badge--eager">Eager</span>
+  </header>
+  <div class="card__actions">
+    <button class="btn" type="button" (click)="renderCount()">Клик в Users</button>
+    <button class="btn" type="button" (click)="mutateName()">Мутировать имя</button>
+    <button class="btn" type="button" (click)="newReference()">Новая ссылка</button>
+  </div>
+  <div class="card__children">
+    <app-user [user]="user" />
+    <app-user-preview />
+  </div>
+  {{ renderCount() }}
+</section>

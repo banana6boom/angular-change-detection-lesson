@@ -1,0 +1,13 @@
+<section class="card card--books">
+  <header class="card__head">
+    <span class="card__name">BooksComponent</span>
+    <span class="badge badge--eager">Eager</span>
+  </header>
+  <ul class="book-list">
+    @for (book of books; track book.id) {
+      <li><b>{{ book.title }}</b> — {{ book.author }}</li>
+    }
+  </ul>
+  <button class="btn" type="button" (click)="renderCount()">Клик в Books</button>
+  {{ renderCount() }}
+</section>
