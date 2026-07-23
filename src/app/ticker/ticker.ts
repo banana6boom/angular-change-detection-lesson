@@ -1,4 +1,5 @@
 import {
+  ApplicationRef,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -16,6 +17,7 @@ export class TickerComponent implements OnInit, OnDestroy {
   protected tick = 0;
   protected paused = false;
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly appRef = inject(ApplicationRef);
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
@@ -39,6 +41,11 @@ export class TickerComponent implements OnInit, OnDestroy {
 
   markDirty(): void {
     this.cdr.markForCheck(); // пометить путь до корня
+  }
+
+  tickAll(): void {
+    // ручной прогон всего приложения — например, после runOutsideAngular
+    this.appRef.tick();
   }
 
   protected renderCount(): string {

@@ -7,5 +7,6 @@
   <button class="btn" type="button" (click)="setPaused(!paused)">{{ paused ? 'Старт' : 'Пауза' }}</button>
   <button class="btn" type="button" (click)="refresh()">Обновить сейчас</button>
   <button class="btn" type="button" (click)="markDirty()">markForCheck</button>
+  <button class="btn" type="button" (click)="tickAll()">ApplicationRef.tick()</button>
   {{ renderCount() }}
 </section>
