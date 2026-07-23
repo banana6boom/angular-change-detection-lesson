@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
 } from '@angular/core';
+import { logRender } from '../shared/log';
 
 @Component({
   selector: 'app-fps-counter',
@@ -40,7 +41,7 @@ export class FpsCounterComponent implements OnInit, OnDestroy {
   }
 
   protected renderCount(): string {
-    console.log('FpsCounterComponent');
+    logRender('FpsCounterComponent', '#00838f');
     return '';
   }
 }

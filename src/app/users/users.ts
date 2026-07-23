@@ -6,7 +6,7 @@ import { UserPreviewComponent } from './user-preview';
 
 @Component({
   selector: 'app-users',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './users.html',
   imports: [UserComponent, UserPreviewComponent],
 })
