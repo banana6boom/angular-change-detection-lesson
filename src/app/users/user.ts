@@ -3,7 +3,7 @@ import { User } from '../shared/user.model';
 
 @Component({
   selector: 'app-user',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './user.html',
 })
 export class UserComponent {
