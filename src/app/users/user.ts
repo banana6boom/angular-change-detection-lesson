@@ -21,7 +21,7 @@ export class UserComponent {
   private profileCursor = 0;
 
   constructor() {
-    effect(() => console.log('effect: profile →', this.profile().name));
+    effect(() => console.log('%ceffect', 'color:#f57c00;font-weight:600', 'profile →', this.profile().name));
   }
 
   protected mutateInUpdate(): void {

@@ -4,7 +4,7 @@ import { logRender } from '../shared/log';
 
 @Component({
   selector: 'app-books',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './books.html',
 })
 export class BooksComponent {
