@@ -18,6 +18,7 @@ export class FpsCounterComponent implements OnInit, OnDestroy {
   private readonly zone = inject(NgZone);
   private frames = 0;
   private timer?: ReturnType<typeof setInterval>;
+  private uiTimer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
     // частые тики не должны запускать change detection
@@ -26,11 +27,17 @@ export class FpsCounterComponent implements OnInit, OnDestroy {
         this.frames++;
         this.drawFrame();
       }, 16);
+
+      // раз в секунду возвращаемся в зону — Angular узнаёт об изменении
+      this.uiTimer = setInterval(() => {
+        this.zone.run(() => this.fps.set(this.frames));
+      }, 1000);
     });
   }
 
   ngOnDestroy(): void {
     if (this.timer) clearInterval(this.timer);
+    if (this.uiTimer) clearInterval(this.uiTimer);
   }
 
   private drawFrame(): void {
