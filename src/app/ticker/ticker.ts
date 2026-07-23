@@ -37,6 +37,10 @@ export class TickerComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges(); // проверить сейчас
   }
 
+  markDirty(): void {
+    this.cdr.markForCheck(); // пометить путь до корня
+  }
+
   protected renderCount(): string {
     console.log('TickerComponent');
     return '';
