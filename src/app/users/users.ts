@@ -32,4 +32,11 @@ export class UsersComponent {
     console.log('UsersComponent');
     return '';
   }
+
+  protected slowComputation(): string {
+    // тяжёлый цикл в шаблоне: гоняется на каждой CD-проверке → интерфейс лагает
+    let acc = 0;
+    for (let i = 0; i < 5e7; i++) { acc += i % 3; }
+    return ''; // подобрать 5e7 под машину лектора: лаг заметен, не фриз
+  }
 }
