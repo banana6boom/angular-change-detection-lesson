@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { BooksComponent } from './books/books';
 import { UsersComponent } from './users/users';
+import { logRender } from './shared/log';
 
 @Component({
   selector: 'app-root',
@@ -10,11 +11,11 @@ import { UsersComponent } from './users/users';
 })
 export class AppComponent {
   protected renderCount(): string {
-    console.log('AppComponent');
+    logRender('AppComponent', '#7c4dff');
     return '';
   }
 
   protected onMove(): void {
-    console.log('mousemove → App CD');
+    console.log('%cmousemove → App CD', 'color:#7c4dff;font-weight:600');
   }
 }
