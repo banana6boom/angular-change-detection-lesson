@@ -3,7 +3,7 @@ import { logRender } from '../shared/log';
 
 @Component({
   selector: 'app-user-preview',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './user-preview.html',
 })
 export class UserPreviewComponent {
