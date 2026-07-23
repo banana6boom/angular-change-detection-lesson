@@ -43,3 +43,12 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Local devcontainer env (not shared)
+.devcontainer/.env
+
+# Playwright MCP scratch output
+.playwright-mcp/
+
+# Superpowers SDD scratch (plans/specs are tracked in docs/, this is transient)
+.superpowers/
