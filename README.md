@@ -1,59 +1,200 @@
-# OtusChangeDetectionDemo
+# Change Detection Demo — runbook лектора
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.7.
+Демо-приложение для вебинара «Change Detection» (Angular 22). Дерево компонентов
+`AppComponent → BooksComponent, UsersComponent → UserComponent, UserPreviewComponent`.
+В шаблоне каждого компонента — `{{ renderCount() }}`, который пишет в `console.log`
+имя компонента и возвращает пустую строку. Консоль браузера — визуальный счётчик
+CD-проверок и часть сцены, а не отладочный мусор.
 
-## Development server
-
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## 1. Запуск
 
 ```bash
-ng generate component component-name
+pnpm install
+pnpm start   # ng serve, http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Подготовка сцены перед эфиром:
+
+- открыть DevTools → вкладка **Console**, держать её видимой рядом с окном браузера;
+- включить опцию **Group similar** (шестерёнка в Console) — одинаковые подряд идущие
+  логи схлопываются в одну строку с суффиксом `×N`. Это единственный «счётчик»
+  перерисовок в демо — держать её включённой всё занятие.
+
+## 2. Карта веток
+
+| Ветка               | LIVE | Слайд | Отводится от            | Что добавляет (core) |
+|---------------------|------|-------|--------------------------|-----------------------|
+| `main`               | —    | —     | —                         | Заготовка: дерево компонентов, `Eager` везде, `provideZoneChangeDetection()`, кнопки кликов и мутаций |
+| `live-1-default`     | 1    | 18    | `main`                    | Только бонусы (core-дельта — ноль кода) |
+| `live-2-onpush`      | 2    | 26    | `main`                    | `ChangeDetectionStrategy.OnPush` в `UserComponent` |
+| `live-3-ngzone`      | 3    | 32    | core-tip `live-2-onpush`  | `FpsCounterComponent`, `runOutsideAngular()`, `zone.run()` |
+| `live-4-manual`      | 4    | 39    | core-tip `live-3-ngzone`  | `TickerComponent`, `cdr.detach()/reattach()/detectChanges()/markForCheck()`, `ApplicationRef.tick()` |
+| `live-5-zoneless`    | 5    | 45    | core-tip `live-4-manual`  | Удаление `provideZoneChangeDetection()` и `zone.js` из `polyfills`, мутация в `setTimeout` |
+
+**Правило деривации:** каждая следующая ветка отводится не от хвоста предыдущей,
+а от её **последнего основного (не-`[bonus]`) коммита** — «core-tip». Коммиты с
+пометкой `[bonus]` в сообщении живут только в хвосте своей ветки и не протекают
+дальше по цепочке. Поэтому, например, тяжёлый цикл и `mousemove`-шторм из LIVE 1
+не попадают ни в `live-2-onpush`, ни тем более в LIVE 3–5.
+
+`live-1-default` и `live-2-onpush` — обе от `main` (не друг от друга): core-дельта
+LIVE 1 равна нулю (сцена та же, что в `main`, меняются только клики), поэтому
+`live-2-onpush` разумнее вести от чистого `main`.
+
+## 3. Runbook LIVE-блоков
+
+### LIVE 1 — `live-1-default` (слайд 18)
+
+**Предсказание в чат:** «Сколько логов даст один клик по кнопке в `App`?»
+
+Шаги:
+
+1. Показать, что все пять компонентов явно помечены `ChangeDetectionStrategy.Eager`
+   (строка в декораторе каждого файла) — легенда «проект после `ng update`».
+2. Клик «Клик в App» → в консоли 5 логов (по одному на каждый компонент дерева,
+   в dev-режиме — 10, см. §5). Angular проверяет **всё дерево**, а не только
+   компонент, где случилось событие.
+3. Клик «Клик в User» (самый глубокий компонент) → те же 5 логов — «цена Eager»:
+   событие в листе всё равно прогоняет проверку с корня.
+4. `[bonus]` включить тяжёлый цикл (`slowComputation()`) в шаблоне `UsersComponent`
+   → интерфейс заметно лагает при каждом клике/событии.
+5. `[bonus]` включить `(mousemove)` на корневом элементе `App` → консоль
+   «взрывается» логами при каждом движении мыши — Eager-CD реагирует на любое
+   событие в зоне, даже не связанное с данными.
+
+Ожидаемый результат: зал видит, что Eager-стратегия проверяет всё дерево на любое
+событие — независимо от того, что реально изменилось.
+
+### LIVE 2 — `live-2-onpush` (слайд 26)
+
+**Предсказание в чат:** «Обновится ли имя на экране после клика на "Мутировать
+имя"?»
+
+Шаги:
+
+1. Вживую добавить одну строку — `changeDetection: ChangeDetectionStrategy.OnPush`
+   в декоратор `UserComponent` (файл приходит дословно к слайду 21: селектор
+   `app-user`, сигнальный `input.required<User>()`).
+2. Клик «Клик в App» → `UserComponent` в логах отсутствует: OnPush-компонент не
+   проверяется просто потому, что где-то в дереве произошло событие.
+3. Клик «Мутировать имя» (мутирует поле объекта `user` в `UsersComponent`, ссылка
+   не меняется) → имя на экране **не** обновляется: OnPush не видит мутацию
+   существующего объекта — ловушка «мутация vs новая ссылка».
+4. Клик «Новая ссылка» (пересоздаёт объект `user`) → имя обновляется: новый
+   `input` — легальный повод для проверки OnPush-компонента.
+5. Клик «Клик в User» → логи идут по пути до корня: `UserComponent → UsersComponent
+   → AppComponent`; `BooksComponent` и `UserPreviewComponent` молчат — событие внутри
+   OnPush-компонента помечает путь наверх, но не соседей.
+6. `[bonus]` добавить в шаблон `UserComponent` вывод поля-сигнала — «легальный»
+   триггер OnPush (изменение сигнала в шаблоне поднимает флаг проверки без
+   дополнительного кода).
+
+### LIVE 3 — `live-3-ngzone` (слайд 32)
+
+**Предсказание в чат:** «Что станет с логами после `runOutsideAngular()`?»
+
+Шаги:
+
+1. Создать `fps/fps-counter.ts`, смонтировать `<app-fps-counter/>` в `App`.
+   Счётчик тикает на `setInterval(..., 16)` → лог-шторм каждые ~16 мс (каждый тик
+   таймера внутри Angular-зоны триггерит полный проход CD).
+2. Обернуть `setInterval` в `this.zone.runOutsideAngular(() => …)` (форма — слайд 31)
+   → шторм логов пропадает, счётчик в шаблоне «замирает» (значение меняется в
+   компоненте, но вне зоны Angular об этом не узнаёт и не перерисовывает).
+3. Раз в секунду вызвать `this.zone.run(() => …)`, чтобы вернуть значение в
+   зону → UI обновляется ровно раз в секунду — цена «ручного» возврата в CD.
+4. `[bonus]` кнопка «Где я?» — печатает `NgZone.isInAngularZone()` и
+   `Zone.current.name` из обработчика клика (`'angular'`) и изнутри
+   `runOutsideAngular` (`'<root>'`).
+
+### LIVE 4 — `live-4-manual` (слайд 39)
+
+**Предсказание в чат:** «Перерисует ли `markForCheck()` компонент, если он в
+состоянии `detach()`?»
+
+Шаги:
+
+1. Создать `ticker/ticker.ts` — поле обновляется по `setInterval(..., 500)`,
+   смонтировать `<app-ticker/>` в `App`.
+2. Кнопка пауза/старт → `cdr.detach()` / `cdr.reattach()` (форма — слайд 36):
+   после `detach()` таймер продолжает тикать и логировать, но шаблон компонента
+   больше не перерисовывается — вид «замер».
+3. Кнопка «Обновить сейчас» → `cdr.detectChanges()`: разовая перерисовка именно
+   этого компонента (и поддерева), не дожидаясь общего цикла.
+4. Кнопка «Пометить» → `cdr.markForCheck()`: в состоянии `detach()` — **ничего**
+   не происходит (detached view исключена из дерева, метка на неё не действует);
+   после `reattach()` тот же вызов приводит к обновлению в ближайшем цикле CD —
+   наглядная разница между «пометить» и «проверить сейчас».
+5. Кнопка/сниппет `inject(ApplicationRef).tick()` (слайд 38) → прогоняет CD по
+   всему приложению целиком, включая detached-поддеревья, которые сами по себе
+   не попали бы в обычный цикл.
+
+### LIVE 5 — `live-5-zoneless` (слайд 45)
+
+**Предсказание в чат:** «Обновится ли UI после мутации сигнала внутри
+`setTimeout`, если zone.js в приложении больше нет?»
+
+Шаги:
+
+1. Убедиться, что `<app-fps-counter/>` и `<app-ticker/>` убраны из шаблона `App`
+   (файлы остаются, просто не монтируются) — в zoneless `NgZone` превращается в
+   no-op, и оба виджета просто зависли бы на экране, засоряя сцену.
+2. Удалить `provideZoneChangeDetection()` из `app.config.ts` **и** `"zone.js"` из
+   `"polyfills"` в `angular.json` — оба сразу, симметрично (см. §4 про рестарт).
+   Приложение стартует без ошибок — это и есть проверка: если убрать только одно
+   из двух, будет `NG0908`.
+3. Клик «Мутация в setTimeout» в `UsersComponent` (мутирует `user.name` из
+   колбэка `setTimeout`) → UI молчит, логов нет: без zone.js асинхронный колбэк
+   никак не сигнализирует Angular о том, что нужно проверить дерево.
+4. Обычный клик по кнопке в компоненте → дерево обновляется как обычно: клики
+   в шаблоне — родные Angular-события, сами по себе они планируют проверку и
+   без зоны.
+5. Поле-сигнал в `UsersComponent` + `set()` из того же `setTimeout` → обновляется
+   точечно, именно тот компонент, что читает сигнал в шаблоне — сигналы сами
+   несут информацию об изменении, им zone.js не нужен.
+6. `[bonus]` `pnpm remove zone.js` → показать в выводе сборки (`pnpm build` /
+   Network), что `zone.js` больше нет в бандле.
+
+## 4. Фолбэк, если демо в эфире пошло не так
+
+Переключиться на готовую ветку вместо ручного набора кода:
 
 ```bash
-ng generate --help
+# сохранить незакоммиченный черновой код из эфира, если он ещё нужен
+git stash
+
+git checkout live-N-…   # live-1-default | live-2-onpush | live-3-ngzone
+                          # | live-4-manual | live-5-zoneless
 ```
 
-## Building
-
-To build the project run:
+Чтобы вернуть отложенный черновик после переключения обратно:
 
 ```bash
-ng build
+git stash pop
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+> **LIVE 5 — обязателен рестарт dev-сервера.**
+> Правки `angular.json` (в частности `polyfills`) не подхватываются на лету —
+> `ng serve` их не перечитывает без перезапуска. При переключении на
+> `live-5-zoneless` (или при откате с неё) **всегда** останавливать и заново
+> запускать `pnpm start`, иначе в браузере будет либо стухшее zoneless-поведение,
+> либо `NG0908` из-за рассинхрона провайдера и полифилла.
 
-## Running unit tests
+## 5. Примечание про двойные логи
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+В dev-режиме (`ng serve` без `--configuration production`) Angular гоняет
+проверку изменений дважды за цикл (verify-проход, чтобы поймать значения,
+меняющиеся вне CD). Поэтому число логов на экране в dev в **2 раза больше**,
+чем в runbook (например, «5 логов на клик» в LIVE 1 в консоли реально выглядит
+как 10 строк). Это норма, а не баг демо — не пытаться «подогнать» число вживую.
+
+Приём: с включённым **Group similar** одинаковые подряд идущие логи схлопываются
+в одну строку с суффиксом `×N` — сам суффикс и есть удобный визуальный счётчик,
+и удвоение в dev-режиме на нём тоже видно (например, `AppComponent ×2`).
+
+## 6. Сброс после репетиции
 
 ```bash
-ng test
+git checkout main
+git stash drop   # если оставался неиспользованный stash с черновым кодом
 ```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
